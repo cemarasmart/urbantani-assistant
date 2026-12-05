@@ -208,21 +208,29 @@ with tab4:
     if "gejala" not in st.session_state:
         st.session_state.gejala = "kuning"
 
+    def kartu_gejala(warna_bg, warna_teks, ikon, judul):
+        return f"""
+        <div style="background-color:{warna_bg}; color:{warna_teks}; padding:22px 10px; border-radius:12px; text-align:center; margin-bottom:10px; border: 1px solid rgba(0,0,0,0.08);">
+            <div style="font-size:2.5rem; margin-bottom:6px;">{ikon}</div>
+            <div style="font-weight:700; font-size:1.05rem;">{judul}</div>
+        </div>
+        """
+
     with g1:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Daun Bawah Menguning", use_container_width=True):
+        st.markdown(kartu_gejala("#FEF3C7", "#92400E", "🍂", "Daun Bawah Menguning"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 1", key="btn_kuning", use_container_width=True):
             st.session_state.gejala = "kuning"
     with g2:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Daun Keriting / Menggulung", use_container_width=True):
+        st.markdown(kartu_gejala("#DCFCE7", "#166534", "🌀", "Daun Keriting / Menggulung"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 2", key="btn_keriting", use_container_width=True):
             st.session_state.gejala = "keriting"
     with g3:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Bercak Putih Tepung", use_container_width=True):
+        st.markdown(kartu_gejala("#F1F5F9", "#334155", "❄️", "Bercak Putih Tepung"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 3", key="btn_putih", use_container_width=True):
             st.session_state.gejala = "putih"
     with g4:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Layu Meski Tanah Basah", use_container_width=True):
+        st.markdown(kartu_gejala("#FFEDD5", "#9A3412", "🥀", "Layu Meski Tanah Basah"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 4", key="btn_layu", use_container_width=True):
             st.session_state.gejala = "layu"
 
     st.divider()
@@ -234,6 +242,27 @@ with tab4:
             st.success("**Solusi Organik:** Cek kelembapan tanah. Jika terlalu becek, hentikan penyiraman 2 hari. Jika normal, tambahkan 1–2 genggam kompos matang atau kocor Pupuk Organik Cair (POC) encer di pagi hari.")
         else:
             st.warning("**Solusi Kimia Terukur:** Larutkan **1–2 gram pupuk NPK Seimbang (16-16-16)** ke dalam **1 liter air**. Kocorkan ke media tanam (jangan mengenai daun) pada pagi hari setiap 7–10 hari sekali.")
+
+    elif gejala == "keriting":
+        st.subheader("Diagnosis: Serangan Hama Kutu Daun / Tungau di Balik Daun")
+        if "Organik" in mode_perawatan:
+            st.success("**Solusi Organik:** Haluskan 3 siung bawang putih, campur dengan 1 liter air dan 2 tetes sabun cuci piring. Saring lalu semprotkan ke bagian bawah daun pada sore hari (pukul 16.30–17.30).")
+        else:
+            st.warning("**Solusi Kimia Terukur:** Gunakan insektisida berbahan aktif **Abamektin (18 EC)**. Dosis: **0,5 – 1 ml per 1 liter air**. Semprotkan merata di balik daun pada sore hari. **Aturan Aman:** Hentikan pemakaian minimal 7 hari sebelum panen.")
+
+    elif gejala == "putih":
+        st.subheader("Diagnosis: Jamur Embun Tepung (Powdery Mildew)")
+        if "Organik" in mode_perawatan:
+            st.success("**Solusi Organik:** Pangkas daun yang berbercak putih agar tidak menular. Semprotkan larutan 1 sendok teh *baking soda* + 1 liter air pada pagi hari dan pindahkan pot ke tempat yang lebih banyak terkena sinar matahari.")
+        else:
+            st.warning("**Solusi Kimia Terukur:** Gunakan fungisida kontak berbahan aktif **Mankozeb (80 WP)**. Dosis: **1 – 2 gram (seujung sendok teh) per 1 liter air**. Semprotkan pada pagi hari saat cuaca cerah. **Aturan Aman:** Gunakan masker dan cuci bersih sayuran sebelum dimasak (jeda panen min. 7 hari).")
+
+    elif gejala == "layu":
+        st.subheader("Diagnosis: Busuk Akar akibat Drainase Buruk")
+        if "Organik" in mode_perawatan:
+            st.success("**Solusi Organik:** Pastikan lubang bawah Pot / Polibag tidak tersumbat. Gemburkan tanah permukaan perlahan, pindahkan ke tempat teduh sementara, dan taburkan sedikit bubuk kayu manis (antijamur alami) di permukaan media.")
+        else:
+            st.warning("**Solusi Kimia Terukur:** Hentikan penyiraman hingga media mengering. Kocor media tanam dengan fungisida sistemik berbahan aktif **Propamokarb Hidroklorida** dosis **1 ml per 1 liter air** pada pagi hari untuk menghentikan jamur akar.")
 
     elif gejala == "keriting":
         st.subheader("Diagnosis: Serangan Hama Kutu Daun / Tungau di Balik Daun")
