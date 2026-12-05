@@ -15,6 +15,7 @@ st.markdown("""
     .stApp {
         background-color: #F2F8F4 !important;
         color: #143D28 !important;
+    }
     h1, h2, h3, h4, p, li, span, label,
     .stMarkdown, .stText,
     div[data-testid="stWidgetLabel"] p,
