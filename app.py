@@ -12,39 +12,84 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+    /* 1. Latar belakang utama hijau lembut */
     .stApp {
-        background-color: #F2F8F4;
-        color: #1B3B2B;
+        background-color: #F2F8F4 !important;
+        color: #143D28 !important;
     }
+
+    /* 2. Beri jarak atas agar judul UrbanTani Assistant tidak tertutup bar hitam di HP */
+    .block-container {
+        padding-top: 3.5rem !important;
+    }
+
+    /* 3. Paksa SEMUA label isian (Diameter Pot, Pilih Tanaman, dll.) berwarna hijau tua pekat di HP */
+    [data-testid="stWidgetLabel"],
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] label,
+    [data-testid="stWidgetLabel"] span,
+    [data-testid="stRadio"] label p,
+    [data-testid="stCaptionContainer"] p,
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp [data-testid="stMarkdownContainer"] p,
+    .stApp [data-testid="stMarkdownContainer"] li {
+        color: #143D28 !important;
+        font-size: 1.1rem !important;
+    }
+
+    /* 4. Judul Utama UrbanTani Assistant agar tampil utuh di HP & Laptop */
     .main-title {
-        font-size: 3.2rem !important;
-        font-weight: 800;
-        color: #1E6B43;
-        margin-bottom: 0.2rem;
+        font-size: 2.3rem !important;
+        font-weight: 800 !important;
+        color: #1E6B43 !important;
+        line-height: 1.2 !important;
+        margin-bottom: 0.3rem !important;
     }
     .sub-title {
-        font-size: 1.3rem !important;
-        color: #3D6B52;
-        margin-bottom: 1.5rem;
-    }
-    button[data-baseweb="tab"] p {
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        color: #1E6B43 !important;
-    }
-    p, li, label, .stMarkdown, .stSelectbox, .stNumberInput, .stRadio {
         font-size: 1.15rem !important;
+        color: #2B5940 !important;
+        margin-bottom: 1.2rem !important;
     }
+
+    /* 5. Perjelas tulisan pada SEMUA Tab (termasuk Tab 2, 3, 4, 5 yang belum diklik) */
+    button[data-baseweb="tab"],
+    button[data-baseweb="tab"] p,
+    button[data-baseweb="tab"] div,
+    button[data-baseweb="tab"] span {
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        color: #143D28 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #0D5C34 !important;
+        text-decoration: underline !important;
+    }
+
+    /* 6. Jaga teks di dalam tombol hijau/gelap & Sidebar tetap terang */
+    div[data-testid="stButton"] button p,
+    div[data-testid="stButton"] button span {
+        color: #FFFFFF !important;
+    }
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] span {
+        color: #F2F8F4 !important;
+    }
+
+    /* 7. Styling kartu informasi */
     .soft-card {
-        background-color: #FFFFFF;
-        padding: 20px;
+        background-color: #FFFFFF !important;
+        color: #143D28 !important;
+        padding: 18px;
         border-radius: 12px;
         border-left: 6px solid #4CAF78;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 15px;
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 st.markdown('<div class="main-title">🌱 UrbanTani Assistant</div>', unsafe_allow_html=True)
 st.markdown('<div class="sub-title">Panduan Praktis Berkebun di Lahan Sempit untuk Pemula</div>', unsafe_allow_html=True)
