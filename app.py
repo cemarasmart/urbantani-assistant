@@ -298,39 +298,62 @@ with tab5:
         horizontal=True
     )
 
+    if "pertanyaan_ai" not in st.session_state:
+        st.session_state.pertanyaan_ai = ""
+
     st.write("**Topik Cepat:**")
     tc1, tc2, tc3 = st.columns(3)
-    pertanyaan_default = ""
     with tc1:
         if st.button("🐛 Penyakit dan Hama Penyakit", use_container_width=True):
-            pertanyaan_default = "Bagaimana cara mengatasi hama kutu kebul dan penyakit bercak daun pada tanaman cabai/sawi di pot?"
+            st.session_state.pertanyaan_ai = "Bagaimana cara mengatasi hama kutu kebul dan penyakit bercak daun pada tanaman cabai atau sawi di pot?"
     with tc2:
         if st.button("🧪 POC secara umum", use_container_width=True):
-            pertanyaan_default = "Bagaimana langkah praktis membuat Pupuk Organik Cair (POC) dari limbah dapur rumah tangga agar tidak bau?"
+            st.session_state.pertanyaan_ai = "Bagaimana langkah praktis membuat Pupuk Organik Cair (POC) dari limbah dapur rumah tangga agar tidak bau?"
     with tc3:
         if st.button("♻️ Kompos", use_container_width=True):
-            pertanyaan_default = "Bagaimana cara membuat kompos padat di lahan sempit rumah tangga yang cepat matang dan aman untuk tanaman?"
+            st.session_state.pertanyaan_ai = "Bagaimana cara membuat kompos padat di lahan sempit rumah tangga yang cepat matang dan aman untuk tanaman?"
 
-    pertanyaan_user = st.text_area("Tulis pertanyaan atau cerita pengalaman berkebun Anda:", value=pertanyaan_default, height=100)
+    pertanyaan_user = st.text_area(
+        "Tulis pertanyaan atau cerita pengalaman berkebun Anda:",
+        key="pertanyaan_ai",
+        height=100
+    )
 
     if st.button("Kirim Pertanyaan ke Asisten AI", type="primary"):
         if not gemini_api_key:
-            st.error("⚠️ Masukkan **Gemini API Key** terlebih dahulu pada menu Sidebar di sebelah kiri.")
-        elif not pertanyaan_user.strip():
+            st.error("⚠️ Kunci API belum diatur di Streamlit Secrets atau Sidebar.")
+        elif not st.session_state.pertanyaan_ai.strip():
             st.warning("Silakan tulis pertanyaan atau pilih salah satu Topik Cepat di atas.")
         else:
             with st.spinner("Sedang menyusun panduan untuk Anda..."):
                 try:
                     client = genai.Client(api_key=gemini_api_key)
+                    basis_pengetahuan_lokal = """
+                    REFERENSI STANDAR DOSIS URBAN FARMING INDONESIA (WAJIB DIPATUHI):
+                    1. Kutu daun / Tungau / Kutu kebul:
+                       - Organik: Ekstrak bawang putih + 2 tetes sabun cuci piring per 1 L air, atau Neem Oil (minyak mimba) 2-5 ml/L air.
+                       - Kimia Terukur: Bahan aktif Abamektin (18 EC) dosis 0,5 - 1 ml per 1 L air. Semprot sore hari. Jeda panen min. 7 hari.
+                    2. Jamur / Embun tepung / Bercak daun:
+                       - Organik: Baking soda 1 sdt (3-5 gram) per 1 L air, pangkas daun sakit.
+                       - Kimia Terukur: Bahan aktif Mankozeb (80 WP) dosis 1 - 2 gram per 1 L air. Semprot pagi hari. Jeda panen min. 7 hari.
+                    3. Kekurangan nutrisi daun (menguning merata):
+                       - Organik: Pupuk Organik Cair (POC) encer atau kompos matang.
+                       - Kimia Terukur: NPK 16-16-16 dosis 1 - 2 gram per 1 L air, kocor ke media tanam tiap 7-10 hari.
+                    """
                     instruksi_mode = (
-                        "Fokuskan jawaban HANYA pada metode organik dan bahan alami rumahan."
+                        "Fokuskan jawaban HANYA pada metode organik dan bahan alami rumahan yang mudah didapat di Indonesia."
                         if "Organik" in mode_ai
-                        else "Berikan solusi organik sebagai langkah utama, lalu tambahkan alternatif bahan kimia pertanian berdosis ringan/terukur lengkap dengan takaran per liter air, waktu aplikasi terbaik, dan peringatan jeda aman sebelum panen."
+                        else "Berikan solusi organik sebagai langkah pertama, lalu berikan opsi alternatif kimia berdosis ringan/terukur sesuai REFERENSI STANDAR di atas. Wajib sebutkan takaran per 1 liter air, waktu semprot, dan jeda aman panen."
                     )
                     prompt = (
-                        f"Kamu adalah penyuluh pertanian urban farming yang ramah bagi pemula. "
-                        f"Gunakan bahasa sehari-hari yang jelas, terstruktur dengan poin-poin, dan mudah dipraktikkan di rumah. "
-                        f"{instruksi_mode}\n\nPertanyaan pengguna: {pertanyaan_user}"
+                        "Kamu adalah penyuluh pertanian urban farming bersertifikat di Indonesia (iklim tropis). "
+                        "Gunakan referensi standar berikut sebagai acuan utama dan JANGAN PERNAH memberikan dosis skala hektar/pertanian besar:\n"
+                        + basis_pengetahuan_lokal + "\n"
+                        "Aturan menjawab:\n"
+                        "- Jika gejala tanaman yang diceritakan pengguna kurang jelas, ajukan 2 pertanyaan singkat untuk memastikan diagnosis sebelum memberi obat.\n"
+                        "- Gunakan bahasa Indonesia yang jelas, poin-poin terstruktur, dan praktis.\n"
+                        + instruksi_mode + "\n\n"
+                        f"Pertanyaan pengguna: {st.session_state.pertanyaan_ai}"
                     )
                     response = client.models.generate_content(
                         model="gemini-2.5-flash",
