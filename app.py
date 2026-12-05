@@ -208,21 +208,29 @@ with tab4:
     if "gejala" not in st.session_state:
         st.session_state.gejala = "kuning"
 
+    def kartu_gejala(warna_bg, warna_teks, ikon, judul):
+        return f"""
+        <div style="background-color:{warna_bg}; color:{warna_teks}; padding:22px 10px; border-radius:12px; text-align:center; margin-bottom:10px; border: 1px solid rgba(0,0,0,0.08);">
+            <div style="font-size:2.5rem; margin-bottom:6px;">{ikon}</div>
+            <div style="font-weight:700; font-size:1.05rem;">{judul}</div>
+        </div>
+        """
+
     with g1:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Daun Bawah Menguning", use_container_width=True):
+        st.markdown(kartu_gejala("#FEF3C7", "#92400E", "🍂", "Daun Bawah Menguning"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 1", key="btn_kuning", use_container_width=True):
             st.session_state.gejala = "kuning"
     with g2:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Daun Keriting / Menggulung", use_container_width=True):
+        st.markdown(kartu_gejala("#DCFCE7", "#166534", "🌀", "Daun Keriting / Menggulung"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 2", key="btn_keriting", use_container_width=True):
             st.session_state.gejala = "keriting"
     with g3:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Bercak Putih Tepung", use_container_width=True):
+        st.markdown(kartu_gejala("#F1F5F9", "#334155", "❄️", "Bercak Putih Tepung"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 3", key="btn_putih", use_container_width=True):
             st.session_state.gejala = "putih"
     with g4:
-        st.image("https://placehold.co", use_container_width=True)
-        if st.button("Layu Meski Tanah Basah", use_container_width=True):
+        st.markdown(kartu_gejala("#FFEDD5", "#9A3412", "🥀", "Layu Meski Tanah Basah"), unsafe_allow_html=True)
+        if st.button("Pilih Gejala 4", key="btn_layu", use_container_width=True):
             st.session_state.gejala = "layu"
 
     st.divider()
