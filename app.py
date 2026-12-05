@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import math
 from datetime import datetime, timedelta
-from google import genai
+from groq import Groq
 
 st.set_page_config(
     page_title="UrbanTani Assistant",
@@ -51,11 +51,11 @@ st.markdown('<div class="sub-title">Panduan Praktis Berkebun di Lahan Sempit unt
 
 with st.sidebar:
     st.header("⚙️ Pengaturan AI")
-    if "GEMINI_API_KEY" in st.secrets:
-        gemini_api_key = st.secrets["GEMINI_API_KEY"]
-        st.success("✅ Asisten AI sudah aktif otomatis!")
+    if "GROQ_API_KEY" in st.secrets:
+        groq_api_key = st.secrets["GROQ_API_KEY"]
+        st.success("✅ Konsultasi AI Aktif Otomatis!")
     else:
-        gemini_api_key = st.text_input("Masukkan Gemini API Key:", type="password")
+        groq_api_key = st.text_input("Masukkan Groq API Key:", type="password")
     st.info("💡 **Tips:** Jelajahi menu dari kiri ke kanan sesuai tahapan berkebun Anda.")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
@@ -320,14 +320,14 @@ with tab5:
     )
 
     if st.button("Kirim Pertanyaan ke Asisten AI", type="primary"):
-        if not gemini_api_key:
-            st.error("⚠️ Kunci API belum diatur di Streamlit Secrets atau Sidebar.")
+        if not groq_api_key:
+            st.error("⚠️ Kunci Groq API belum diatur di Streamlit Secrets atau Sidebar.")
         elif not st.session_state.pertanyaan_ai.strip():
             st.warning("Silakan tulis pertanyaan atau pilih salah satu Topik Cepat di atas.")
         else:
             with st.spinner("Sedang menyusun panduan untuk Anda..."):
                 try:
-                    client = genai.Client(api_key=gemini_api_key)
+                    client = Groq(api_key=groq_api_key)
                     basis_pengetahuan_lokal = """
                     REFERENSI STANDAR DOSIS URBAN FARMING INDONESIA (WAJIB DIPATUHI):
                     1. Kutu daun / Tungau / Kutu kebul:
@@ -345,22 +345,25 @@ with tab5:
                         if "Organik" in mode_ai
                         else "Berikan solusi organik sebagai langkah pertama, lalu berikan opsi alternatif kimia berdosis ringan/terukur sesuai REFERENSI STANDAR di atas. Wajib sebutkan takaran per 1 liter air, waktu semprot, dan jeda aman panen."
                     )
-                    prompt = (
+                    system_prompt = (
                         "Kamu adalah penyuluh pertanian urban farming bersertifikat di Indonesia (iklim tropis). "
                         "Gunakan referensi standar berikut sebagai acuan utama dan JANGAN PERNAH memberikan dosis skala hektar/pertanian besar:\n"
                         + basis_pengetahuan_lokal + "\n"
                         "Aturan menjawab:\n"
                         "- Jika gejala tanaman yang diceritakan pengguna kurang jelas, ajukan 2 pertanyaan singkat untuk memastikan diagnosis sebelum memberi obat.\n"
                         "- Gunakan bahasa Indonesia yang jelas, poin-poin terstruktur, dan praktis.\n"
-                        + instruksi_mode + "\n\n"
-                        f"Pertanyaan pengguna: {st.session_state.pertanyaan_ai}"
+                        + instruksi_mode
                     )
-                    response = client.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=prompt
+                    chat_completion = client.chat.completions.create(
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": st.session_state.pertanyaan_ai}
+                        ],
+                        model="llama-3.3-70b-versatile",
+                        temperature=0.2,
                     )
                     st.markdown('<div class="soft-card">', unsafe_allow_html=True)
-                    st.markdown(response.text)
+                    st.markdown(chat_completion.choices[0].message.content)
                     st.markdown('</div>', unsafe_allow_html=True)
                 except Exception as e:
                     st.error(f"Gagal terhubung ke layanan AI: {e}")
