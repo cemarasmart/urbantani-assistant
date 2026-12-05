@@ -51,7 +51,11 @@ st.markdown('<div class="sub-title">Panduan Praktis Berkebun di Lahan Sempit unt
 
 with st.sidebar:
     st.header("⚙️ Pengaturan AI")
-    gemini_api_key = st.text_input("Masukkan Gemini API Key:", type="password", help="Dibutuhkan untuk fitur Ruang sharing dan konsultasi AI")
+    if "GEMINI_API_KEY" in st.secrets:
+        gemini_api_key = st.secrets["GEMINI_API_KEY"]
+        st.success("✅ Asisten AI sudah aktif otomatis!")
+    else:
+        gemini_api_key = st.text_input("Masukkan Gemini API Key:", type="password")
     st.info("💡 **Tips:** Jelajahi menu dari kiri ke kanan sesuai tahapan berkebun Anda.")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
