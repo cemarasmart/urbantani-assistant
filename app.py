@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import math
 from datetime import datetime, timedelta
-from google import genai
+from groq import Groq
 
 st.set_page_config(
     page_title="UrbanTani Assistant",
@@ -13,34 +13,57 @@ st.set_page_config(
 st.markdown("""
 <style>
     .stApp {
-        background-color: #F2F8F4;
-        color: #1B3B2B;
+        background-color: #F2F8F4 !important;
+        color: #143D28 !important;
+    h1, h2, h3, h4, p, li, span, label,
+    .stMarkdown, .stText,
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stWidgetLabel"] label,
+    div[data-testid="stRadio"] label p,
+    div[data-testid="stSelectbox"] label p,
+    div[data-testid="stNumberInput"] label p,
+    div[data-testid="stDateInput"] label p,
+    div[data-testid="stTextArea"] label p,
+    div[data-testid="stCaptionContainer"] p {
+        color: #143D28 !important;
+        font-size: 1.15rem !important;
     }
     .main-title {
         font-size: 3.2rem !important;
         font-weight: 800;
-        color: #1E6B43;
+        color: #1E6B43 !important;
         margin-bottom: 0.2rem;
     }
     .sub-title {
         font-size: 1.3rem !important;
-        color: #3D6B52;
+        color: #2B5940 !important;
         margin-bottom: 1.5rem;
     }
     button[data-baseweb="tab"] p {
         font-size: 1.2rem !important;
         font-weight: 700 !important;
-        color: #1E6B43 !important;
+        color: #143D28 !important;
     }
-    p, li, label, .stMarkdown, .stSelectbox, .stNumberInput, .stRadio {
-        font-size: 1.15rem !important;
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #0D5C34 !important;
+        text-decoration: underline;
+    }
+    div[data-testid="stButton"] button p {
+        color: #FFFFFF !important;
+    }
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] span {
+        color: #F2F8F4 !important;
     }
     .soft-card {
-        background-color: #FFFFFF;
+        background-color: #FFFFFF !important;
+        color: #143D28 !important;
         padding: 20px;
         border-radius: 12px;
         border-left: 6px solid #4CAF78;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 15px;
     }
 </style>
@@ -50,8 +73,12 @@ st.markdown('<div class="main-title">🌱 UrbanTani Assistant</div>', unsafe_all
 st.markdown('<div class="sub-title">Panduan Praktis Berkebun di Lahan Sempit untuk Pemula</div>', unsafe_allow_html=True)
 
 with st.sidebar:
-    st.header("⚙️ Pengaturan AI")
-    gemini_api_key = st.text_input("Masukkan Gemini API Key:", type="password", help="Dibutuhkan untuk fitur Ruang sharing dan konsultasi AI")
+    st.header("⚙️ Status Asisten AI")
+    if "GROQ_API_KEY" in st.secrets:
+        groq_api_key = st.secrets["GROQ_API_KEY"]
+        st.success("✅ Konsultasi AI Aktif Otomatis!")
+    else:
+        groq_api_key = st.text_input("Masukkan Groq API Key:", type="password")
     st.info("💡 **Tips:** Jelajahi menu dari kiri ke kanan sesuai tahapan berkebun Anda.")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
@@ -61,6 +88,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "4️⃣ Klinik daun",
     "5️⃣ Ruang sharing dan konsultasi AI"
 ])
+
 with tab1:
     st.header("🌿 Rekomendasi Jenis Tanaman")
     st.write("Sesuaikan kondisi ruang di rumah Anda untuk menemukan tanaman yang paling mudah tumbuh:")
@@ -102,6 +130,7 @@ with tab1:
         st.dataframe(rekomendasi[["Jenis Tanaman", "Estimasi Panen", "Tingkat Kesulitan"]], use_container_width=True, hide_index=True)
     else:
         st.warning("Kondisi ruang cukup teduh untuk hidroponik. Coba pilih metode **Pot / Polibag** untuk hasil optimal.")
+
 with tab2:
     col_media, col_kompos = st.columns(2)
     
@@ -147,6 +176,7 @@ with tab2:
         st.markdown(f"- **Larutan Aktivator (EM4 + Gula + Air):** `{air_aktivator:.0f} ml`")
         st.caption("Potong kecil-kecil bahan sampah, aduk rata, dan simpan dalam wadah tertutup selama 2–4 minggu.")
         st.markdown('</div>', unsafe_allow_html=True)
+
 with tab3:
     st.header("📅 Jadwal Perawatan Harian")
     col_j1, col_j2 = st.columns(2)
@@ -194,6 +224,7 @@ with tab3:
             {aktivitas}
         </div>
         """, unsafe_allow_html=True)
+
 with tab4:
     st.header("🩺 Klinik daun")
     st.write("Pilih gejala yang terlihat pada tanaman Anda, lalu pilih metode penanganan yang diinginkan:")
@@ -263,6 +294,7 @@ with tab4:
             st.success("**Solusi Organik:** Pastikan lubang bawah Pot / Polibag tidak tersumbat. Gemburkan tanah permukaan perlahan, pindahkan ke tempat teduh sementara, dan taburkan sedikit bubuk kayu manis (antijamur alami) di permukaan media.")
         else:
             st.warning("**Solusi Kimia Terukur:** Hentikan penyiraman hingga media mengering. Kocor media tanam dengan fungisida sistemik berbahan aktif **Propamokarb Hidroklorida** dosis **1 ml per 1 liter air** pada pagi hari untuk menghentikan jamur akar.")
+
 with tab5:
     st.header("🤖 Ruang sharing dan konsultasi AI")
     st.write("Tanyakan kendala tanaman Anda atau pilih topik cepat di bawah ini:")
@@ -278,7 +310,7 @@ with tab5:
     pertanyaan_default = ""
     with tc1:
         if st.button("🐛 Penyakit dan Hama Penyakit", use_container_width=True):
-            pertanyaan_default = "Bagaimana cara mengatasi hama kutu kebul dan penyakit bercak daun pada tanaman cabai/sawi di pot?"
+            pertanyaan_default = "Bagaimana cara mengatasi hama kutu kebul dan penyakit bercak daun pada tanaman cabai atau sawi di pot?"
     with tc2:
         if st.button("🧪 POC secara umum", use_container_width=True):
             pertanyaan_default = "Bagaimana langkah praktis membuat Pupuk Organik Cair (POC) dari limbah dapur rumah tangga agar tidak bau?"
@@ -289,30 +321,50 @@ with tab5:
     pertanyaan_user = st.text_area("Tulis pertanyaan atau cerita pengalaman berkebun Anda:", value=pertanyaan_default, height=100)
 
     if st.button("Kirim Pertanyaan ke Asisten AI", type="primary"):
-        if not gemini_api_key:
-            st.error("⚠️ Masukkan **Gemini API Key** terlebih dahulu pada menu Sidebar di sebelah kiri.")
+        if not groq_api_key:
+            st.error("⚠️ Kunci Groq API belum diatur di Streamlit Secrets atau Sidebar.")
         elif not pertanyaan_user.strip():
             st.warning("Silakan tulis pertanyaan atau pilih salah satu Topik Cepat di atas.")
         else:
             with st.spinner("Sedang menyusun panduan untuk Anda..."):
                 try:
-                    client = genai.Client(api_key=gemini_api_key)
+                    client = Groq(api_key=groq_api_key)
+                    basis_pengetahuan_lokal = """
+                    REFERENSI STANDAR DOSIS URBAN FARMING INDONESIA (WAJIB DIPATUHI):
+                    1. Kutu daun / Tungau / Kutu kebul:
+                       - Organik: Ekstrak bawang putih + 2 tetes sabun cuci piring per 1 L air, atau Neem Oil (minyak mimba) 2-5 ml/L air.
+                       - Kimia Terukur: Bahan aktif Abamektin (18 EC) dosis 0,5 - 1 ml per 1 L air. Semprot sore hari. Jeda panen min. 7 hari.
+                    2. Jamur / Embun tepung / Bercak daun:
+                       - Organik: Baking soda 1 sdt (3-5 gram) per 1 L air, pangkas daun sakit.
+                       - Kimia Terukur: Bahan aktif Mankozeb (80 WP) dosis 1 - 2 gram per 1 L air. Semprot pagi hari. Jeda panen min. 7 hari.
+                    3. Kekurangan nutrisi daun (menguning merata):
+                       - Organik: Pupuk Organik Cair (POC) encer atau kompos matang.
+                       - Kimia Terukur: NPK 16-16-16 dosis 1 - 2 gram per 1 L air, kocor ke media tanam tiap 7-10 hari.
+                    """
                     instruksi_mode = (
-                        "Fokuskan jawaban HANYA pada metode organik dan bahan alami rumahan."
+                        "Fokuskan jawaban HANYA pada metode organik dan bahan alami rumahan yang mudah didapat di Indonesia."
                         if "Organik" in mode_ai
-                        else "Berikan solusi organik sebagai langkah utama, lalu tambahkan alternatif bahan kimia pertanian berdosis ringan/terukur lengkap dengan takaran per liter air, waktu aplikasi terbaik, dan peringatan jeda aman sebelum panen."
+                        else "Berikan solusi organik sebagai langkah pertama, lalu berikan opsi alternatif kimia berdosis ringan/terukur sesuai REFERENSI STANDAR di atas. Wajib sebutkan takaran per 1 liter air, waktu semprot, dan jeda aman panen."
                     )
-                    prompt = (
-                        f"Kamu adalah penyuluh pertanian urban farming yang ramah bagi pemula. "
-                        f"Gunakan bahasa sehari-hari yang jelas, terstruktur dengan poin-poin, dan mudah dipraktikkan di rumah. "
-                        f"{instruksi_mode}\n\nPertanyaan pengguna: {pertanyaan_user}"
+                    system_prompt = (
+                        "Kamu adalah penyuluh pertanian urban farming bersertifikat di Indonesia (iklim tropis). "
+                        "Gunakan referensi standar berikut sebagai acuan utama dan JANGAN PERNAH memberikan dosis skala hektar/pertanian besar:\n"
+                        + basis_pengetahuan_lokal + "\n"
+                        "Aturan menjawab:\n"
+                        "- Jika gejala tanaman yang diceritakan pengguna kurang jelas, ajukan 2 pertanyaan singkat untuk memastikan diagnosis sebelum memberi obat.\n"
+                        "- Gunakan bahasa Indonesia yang jelas, poin-poin terstruktur, dan praktis.\n"
+                        + instruksi_mode
                     )
-                    response = client.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=prompt
+                    chat_completion = client.chat.completions.create(
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": pertanyaan_user}
+                        ],
+                        model="llama-3.3-70b-versatile",
+                        temperature=0.2,
                     )
                     st.markdown('<div class="soft-card">', unsafe_allow_html=True)
-                    st.markdown(response.text)
+                    st.markdown(chat_completion.choices[0].message.content)
                     st.markdown('</div>', unsafe_allow_html=True)
                 except Exception as e:
                     st.error(f"Gagal terhubung ke layanan AI: {e}")
