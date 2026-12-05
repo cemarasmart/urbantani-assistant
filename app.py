@@ -359,7 +359,7 @@ with tab5:
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": st.session_state.pertanyaan_ai}
                         ],
-                        model="llama-3.3-70b-versatile",
+                        model="openai/gpt-oss-120b",
                         temperature=0.2,
                     )
                     st.markdown('<div class="soft-card">', unsafe_allow_html=True)
